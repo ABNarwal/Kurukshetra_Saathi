@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kurukshetra Saathi · कुरुक्षेत्र साथी</title>
+<meta name="description" content="Kurukshetra district information assistant — tourism, tirthas, 48 Kos Parikrama, administration, emergency numbers. Available in Hindi and English.">
+<meta name="theme-color" content="#0a1233">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%230a1233' stroke='%23f2b33d' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f2b33d'/%3E%3Cg stroke='%23f2b33d' stroke-width='2.5'%3E%3Cpath d='M32 6v52M6 32h52M13.6 13.6l36.8 36.8M50.4 13.6L13.6 50.4'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0a1233;
+  --indigo:#132063;
+  --peacock:#0d5e74;
+  --teal:#13a3a0;
+  --feather:#2f8f5b;
+  --saffron:#f08a1c;
+  --gold:#f2b33d;
+  --gold-soft:#f7d891;
+  --cream:#fffaf0;
+  --parchment:#fbf1dc;
+  --ink:#1d1b2f;
+  --muted:#6b6580;
+  --danger:#c62f2f;
+  --radius:18px;
+  --shadow:0 18px 50px rgba(5,8,30,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Mukta',system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(19,163,160,.28), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(240,138,28,.22), transparent 60%),
+    linear-gradient(160deg,var(--night) 0%,var(--indigo) 55%,#0b2a4a 100%);
+  background-attachment:fixed;
+  min-height:100dvh;
+  overflow:hidden;
+}
+/* faint starfield */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 72% 12%,#fff6 50%,transparent 51%),
+    radial-gradient(1.4px 1.4px at 40% 70%,#ffe9a866 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 60%,#fff5 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 25% 88%,#fff5 50%,transparent 51%),
+    radial-gradient(1px 1px at 60% 40%,#fff4 50%,transparent 51%);
+}
+.feather{position:fixed;pointer-events:none;opacity:.22;z-index:0}
+.feather.f1{width:260px;right:-40px;top:40px;transform:rotate(18deg)}
+.feather.f2{width:200px;left:-50px;bottom:20px;transform:rotate(-155deg)}
+@media (max-width:760px){.feather{display:none}}
+
+.app{
+  position:relative;z-index:1;
+  max-width:920px;height:100dvh;margin:0 auto;
+  display:flex;flex-direction:column;
+  padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+}
+
+/* ---------- Header ---------- */
+header{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 16px;border-radius:var(--radius) var(--radius) 0 0;
+  background:linear-gradient(120deg,rgba(10,18,51,.85),rgba(13,94,116,.75));
+  border:1px solid rgba(242,179,61,.35);border-bottom:none;
+  color:#fff;backdrop-filter:blur(8px);
+}
+.chakra{flex:none;display:block}
+.chakra.spin{animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.brand{flex:1;min-width:0}
+.brand h1{
+  font-family:'Yatra One','Marcellus',serif;font-weight:400;
+  font-size:clamp(1.15rem,3.2vw,1.55rem);line-height:1.1;letter-spacing:.3px;
+  background:linear-gradient(90deg,var(--gold-soft),var(--gold),#ffd9a0);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand p{font-size:.86rem;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.lang-toggle{
+  display:flex;background:rgba(255,255,255,.1);border:1px solid rgba(242,179,61,.5);
+  border-radius:999px;padding:3px;
+}
+.lang-toggle button{
+  border:0;background:transparent;color:#fff;font:600 .9rem 'Mukta',sans-serif;
+  padding:5px 12px;border-radius:999px;cursor:pointer;transition:.2s;
+}
+.lang-toggle button[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold),var(--saffron));color:var(--night)}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08);color:#fff;cursor:pointer;display:grid;place-items:center;
+  font-size:1.05rem;transition:.2s;
+}
+.icon-btn:hover{background:rgba(255,255,255,.18)}
+.icon-btn.sos{background:var(--danger);border-color:#ff8a8a;font-weight:700;font-size:.72rem;letter-spacing:.3px}
+.icon-btn.sos:hover{background:#e03b3b}
+
+/* ---------- Chat panel ---------- */
+.panel{
+  flex:1;min-height:0;display:flex;flex-direction:column;
+  background:
+    linear-gradient(rgba(255,250,240,.97),rgba(251,241,220,.97)),
+    repeating-radial-gradient(circle at 50% 0,transparent 0 22px,rgba(242,179,61,.08) 22px 23px);
+  border:1px solid rgba(242,179,61,.35);border-top:3px solid var(--gold);
+  border-radius:0 0 var(--radius) var(--radius);box-shadow:var(--shadow);overflow:hidden;
+}
+.chat{flex:1;overflow-y:auto;padding:22px 18px 10px;scroll-behavior:smooth}
+.chat::-webkit-scrollbar{width:8px}
+.chat::-webkit-scrollbar-thumb{background:rgba(13,94,116,.25);border-radius:8px}
+
+/* Welcome */
+.welcome{text-align:center;padding:6px 4px 10px;animation:rise .6s ease both}
+#welcomeChakra{display:flex;justify-content:center}
+.shloka{
+  font-family:'Yatra One',serif;color:var(--peacock);font-size:clamp(1.05rem,3vw,1.35rem);
+  margin:8px 0 2px;
+}
+.shloka-tr{font-size:.85rem;color:var(--muted);font-style:italic;margin-bottom:14px}
+.welcome h2{
+  font-family:'Marcellus','Yatra One',serif;font-weight:400;font-size:clamp(1.3rem,3.6vw,1.75rem);
+  color:var(--night);margin-bottom:4px;
+}
+html[lang="hi"] .welcome h2{font-family:'Yatra One',serif}
+.welcome .lead{color:var(--muted);max-width:560px;margin:0 auto 18px;line-height:1.5}
+.divider{
+  display:flex;align-items:center;gap:10px;justify-content:center;color:var(--gold);margin:4px auto 16px;max-width:320px
+}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;text-align:left}
+.chip{
+  display:flex;align-items:center;gap:10px;text-align:left;padding:11px 13px;border-radius:14px;cursor:pointer;
+  background:#fff;border:1px solid rgba(13,94,116,.18);color:var(--ink);
+  font:500 .95rem 'Mukta',sans-serif;transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+.chip:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 20px rgba(13,94,116,.15)}
+.chip .ci{
+  flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1.1rem;
+  background:linear-gradient(135deg,rgba(19,163,160,.15),rgba(242,179,61,.25));
+}
+.chip small{display:block;color:var(--muted);font-size:.76rem;line-height:1.2}
+
+/* Messages */
+.msg{display:flex;gap:10px;margin:14px 0;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.user{flex-direction:row-reverse}
+.avatar{
+  flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,var(--peacock),var(--night));
+  box-shadow:0 0 0 2px var(--gold);
+}
+.msg.user .avatar{background:linear-gradient(135deg,var(--saffron),var(--gold));box-shadow:0 0 0 2px #fff;color:var(--night);font-weight:700}
+.bubble{
+  max-width:min(78%,640px);padding:12px 16px;border-radius:16px;line-height:1.6;font-size:1rem;
+  word-wrap:break-word;overflow-wrap:anywhere;
+}
+.msg.bot .bubble{
+  background:#fff;border:1px solid rgba(13,94,116,.14);border-left:4px solid var(--gold);
+  border-top-left-radius:4px;box-shadow:0 4px 14px rgba(10,18,51,.06);
+}
+.msg.user .bubble{
+  background:linear-gradient(135deg,var(--peacock),#0b4560);color:#fff;border-top-right-radius:4px;
+}
+.bubble strong{color:var(--night)}
+.msg.user .bubble strong{color:#fff}
+.bubble a{color:var(--peacock);font-weight:600;text-decoration:underline;text-decoration-color:rgba(13,94,116,.35);text-underline-offset:2px}
+.bubble a:hover{color:var(--saffron)}
+.bubble ul,.bubble ol{margin:6px 0 6px 20px}
+.bubble li{margin:2px 0}
+.bubble li::marker{color:var(--saffron)}
+.bubble hr{border:0;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin:10px 0}
+.bubble p+p{margin-top:8px}
+.bubble h3{font-size:1.05rem;color:var(--peacock);margin:6px 0 2px}
+.badge{
+  display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;margin-bottom:6px;
+  background:rgba(19,163,160,.12);color:var(--peacock);
+}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:8px;border-top:1px dashed rgba(13,94,116,.18)}
+.act{
+  border:1px solid rgba(13,94,116,.2);background:var(--cream);color:var(--peacock);
+  font:500 .8rem 'Mukta',sans-serif;padding:3px 10px;border-radius:999px;cursor:pointer;text-decoration:none!important;
+}
+.act:hover{background:var(--parchment);border-color:var(--gold)}
+.time{font-size:.72rem;color:var(--muted);margin-left:auto;align-self:center}
+.msg.user .time{color:#ffffffb0}
+.err .bubble{border-left-color:var(--danger)}
+
+/* Typing */
+.typing .bubble{display:flex;align-items:center;gap:10px;color:var(--muted);font-style:italic}
+.typing .chakra{animation:spin 1.6s linear infinite}
+
+/* ---------- Composer ---------- */
+.composer{padding:10px 12px 12px;background:linear-gradient(transparent,rgba(242,179,61,.08));border-top:1px solid rgba(242,179,61,.3)}
+.inputbar{
+  display:flex;align-items:flex-end;gap:8px;background:#fff;border:1.5px solid rgba(13,94,116,.25);
+  border-radius:16px;padding:6px 6px 6px 14px;transition:border-color .2s,box-shadow .2s;
+}
+.inputbar:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,179,61,.18)}
+textarea{
+  flex:1;border:0;outline:0;resize:none;font:1rem/1.5 'Mukta',sans-serif;color:var(--ink);
+  max-height:140px;padding:6px 0;background:transparent;
+}
+.send,.mic{
+  flex:none;width:42px;height:42px;border-radius:12px;border:0;cursor:pointer;display:grid;place-items:center;transition:.2s;
+}
+.mic{background:var(--parchment);color:var(--peacock);font-size:1.1rem}
+.mic.rec{background:var(--danger);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(198,47,47,.15)}}
+.send{background:linear-gradient(135deg,var(--saffron),var(--gold));color:var(--night)}
+.send:disabled{opacity:.45;cursor:not-allowed}
+.send svg{width:20px;height:20px}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.74rem;color:var(--muted);margin-top:7px;padding:0 4px}
+.foot a{color:var(--peacock)}
+
+/* ---------- Emergency modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(5,8,30,.6);display:none;place-items:center;z-index:10;padding:16px;backdrop-filter:blur(3px)}
+.modal.open{display:grid}
+.sheet{background:var(--cream);border-radius:20px;max-width:440px;width:100%;overflow:hidden;box-shadow:var(--shadow);animation:rise .25s ease}
+.sheet header{border-radius:0;border:0;background:linear-gradient(120deg,#8f1d1d,var(--danger))}
+.sheet header h3{flex:1;font-size:1.1rem}
+.sos-list{list-style:none;padding:8px 12px 14px;max-height:65vh;overflow:auto}
+.sos-list li a{
+  display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;
+  text-decoration:none;color:var(--ink);border-bottom:1px solid rgba(0,0,0,.06);
+}
+.sos-list li a:hover{background:#fff}
+.sos-list b{font-size:1.15rem;color:var(--danger);font-variant-numeric:tabular-nums}
+
+
+/* ---------- Mode tabs ---------- */
+.modes{display:flex;gap:6px;padding:8px 10px;background:rgba(10,18,51,.55);border-left:1px solid rgba(242,179,61,.35);border-right:1px solid rgba(242,179,61,.35)}
+.mode{flex:1;border:1px solid rgba(255,255,255,.15);background:transparent;color:#ffffffcc;border-radius:12px;padding:8px 10px;
+  font:600 .95rem 'Mukta',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.mode small{font-weight:400;opacity:.75;font-size:.78rem}
+.mode[aria-selected="true"]{background:linear-gradient(135deg,var(--gold),var(--saffron));color:var(--night);border-color:transparent}
+.mode[aria-selected="true"] small{opacity:.85}
+.chat[hidden]{display:none}
+body.gita .panel{border-top-color:var(--saffron)}
+body.gita .msg.user .bubble{background:linear-gradient(135deg,#b8560c,var(--saffron))}
+body.gita .msg.bot .bubble{border-left-color:var(--saffron)}
+/* Source badges */
+.badge.ok{background:rgba(47,143,91,.13);color:#1f6b42}
+.badge.warn{background:rgba(240,138,28,.15);color:#9a4f05}
+.badge+.badge{margin-left:4px}
+/* Feedback */
+.act.on{background:var(--gold-soft);border-color:var(--gold)}
+.fb-box{display:flex;gap:6px;margin-top:8px;width:100%}
+.fb-box input{flex:1;border:1px solid rgba(13,94,116,.3);border-radius:10px;padding:5px 10px;font:inherit;font-size:.88rem}
+.fb-thanks{font-size:.8rem;color:var(--feather);align-self:center}
+/* Rating form */
+.form{padding:14px 18px 18px;display:grid;gap:12px;max-height:72vh;overflow:auto}
+.form label{font-weight:600;font-size:.9rem;color:var(--night);display:block;margin-bottom:4px}
+.form select,.form input[type=email],.form textarea{width:100%;border:1px solid rgba(13,94,116,.3);border-radius:10px;padding:8px 10px;font:inherit;background:#fff}
+.form textarea{min-height:70px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts input{position:absolute;opacity:0}
+.opts span{display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid rgba(13,94,116,.3);background:#fff;cursor:pointer;font-size:.88rem}
+.opts input:checked+span{background:linear-gradient(135deg,var(--gold),var(--saffron));border-color:transparent;font-weight:600}
+.opts input:focus-visible+span{outline:2px solid var(--peacock)}
+.stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px}
+.stars input{position:absolute;opacity:0}
+.stars label{font-size:1.8rem;color:#d8cfb8;cursor:pointer;margin:0}
+.stars input:checked~label,.stars label:hover,.stars label:hover~label{color:var(--gold)}
+.consent{display:flex;gap:8px;align-items:flex-start;font-size:.85rem;color:var(--muted)}
+.consent input{margin-top:4px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font:600 1rem 'Mukta',sans-serif;cursor:pointer;
+  background:linear-gradient(135deg,var(--saffron),var(--gold));color:var(--night)}
+.btn:disabled{opacity:.5}
+.form-msg{font-size:.9rem;text-align:center}
+.sheet.rate header{background:linear-gradient(120deg,var(--night),var(--peacock))}
+@media (max-width:600px){.modes{border:0}.mode small{display:none}}
+
+@media (max-width:600px){
+  .app{padding:0}
+  header{border-radius:0;padding:10px 12px}
+  .panel{border-radius:0}
+  .brand p{font-size:.76rem}
+  .bubble{max-width:86%}
+  .chips{grid-template-columns:1fr 1fr}
+  .chip{padding:9px 10px;font-size:.88rem}
+  .chip small{display:none}
+  .hide-sm{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Decorative peacock feather (original drawing) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="feather" viewBox="0 0 200 400">
+      <path d="M100 395 C98 300 100 200 100 40" stroke="#f7d891" stroke-width="2.5" fill="none"/>
+      <g stroke="#2f8f5b" stroke-width="1.2" fill="none" opacity=".9">
+        <path d="M100 360 C70 330 40 300 30 250"/><path d="M100 360 C130 330 160 300 170 250"/>
+        <path d="M100 320 C65 290 35 250 28 200"/><path d="M100 320 C135 290 165 250 172 200"/>
+        <path d="M100 280 C62 250 35 200 32 150"/><path d="M100 280 C138 250 165 200 168 150"/>
+        <path d="M100 240 C65 210 42 160 45 110"/><path d="M100 240 C135 210 158 160 155 110"/>
+        <path d="M100 200 C72 175 55 130 60 85"/><path d="M100 200 C128 175 145 130 140 85"/>
+      </g>
+      <ellipse cx="100" cy="115" rx="58" ry="78" fill="#2f8f5b" opacity=".55"/>
+      <ellipse cx="100" cy="112" rx="42" ry="58" fill="#f2b33d"/>
+      <ellipse cx="100" cy="110" rx="32" ry="44" fill="#13a3a0"/>
+      <ellipse cx="100" cy="106" rx="20" ry="28" fill="#132063"/>
+      <ellipse cx="96" cy="98" rx="6" ry="8" fill="#5fd3e0" opacity=".7"/>
+    </symbol>
+  </defs>
+</svg>
+<svg class="feather f1" viewBox="0 0 200 400" aria-hidden="true"><use href="#feather"/></svg>
+<svg class="feather f2" viewBox="0 0 200 400" aria-hidden="true"><use href="#feather"/></svg>
+
+<div class="app">
+  <header>
+    <span id="hdrChakra"></span>
+    <div class="brand">
+      <h1 data-i18n="title">Kurukshetra Saathi</h1>
+      <p data-i18n="subtitle">Dharmakshetra · Land of the Bhagavad Gita</p>
+    </div>
+    <div class="hdr-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिं</button>
+      </div>
+      <button class="icon-btn" id="rateBtn" type="button" data-i18n-title="rateUs" title="Rate us">⭐</button>
+      <button class="icon-btn hide-sm" id="clearBtn" type="button" data-i18n-title="newChat" title="New chat">⟲</button>
+      <button class="icon-btn sos" id="sosBtn" type="button" data-i18n-title="emergency" title="Emergency numbers">SOS</button>
+    </div>
+  </header>
+
+  <nav class="modes" role="tablist" aria-label="Assistant">
+    <button class="mode" role="tab" data-mode="info" aria-selected="true">🏛️ <span data-i18n="modeInfo">District Info</span> <small data-i18n="modeInfoSub">tourism · services</small></button>
+    <button class="mode" role="tab" data-mode="gita" aria-selected="false">🪶 <span data-i18n="modeGita">Gita Saathi</span> <small data-i18n="modeGitaSub">wisdom of the Gita</small></button>
+  </nav>
+  <main class="panel">
+    <div class="chat" id="chat-info" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <div class="chat" id="chat-gita" role="log" aria-live="polite" aria-relevant="additions" hidden></div>
+
+    <div class="composer">
+      <form class="inputbar" id="form" autocomplete="off">
+        <textarea id="input" rows="1" maxlength="500" data-i18n-ph="placeholder" placeholder="Ask anything about Kurukshetra…" aria-label="Your question"></textarea>
+        <button class="mic" id="micBtn" type="button" data-i18n-title="speak" title="Speak" hidden>🎙️</button>
+        <button class="send" id="sendBtn" type="submit" disabled data-i18n-title="send" title="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+      <div class="foot">
+        <span data-i18n="disclaimer">Answers are drawn from official district sources; please verify important details.</span>
+        <span><a href="https://kurukshetra.gov.in" target="_blank" rel="noopener">kurukshetra.gov.in</a> · <a href="https://kkrtour.com" target="_blank" rel="noopener">kkrtour.com</a></span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Emergency modal -->
+<div class="modal" id="sosModal" role="dialog" aria-modal="true" aria-labelledby="sosTitle">
+  <div class="sheet">
+    <header>
+      <h3 id="sosTitle" data-i18n="emergencyTitle">🚨 Emergency Helplines</h3>
+      <button class="icon-btn" id="sosClose" type="button" aria-label="Close">✕</button>
+    </header>
+    <ul class="sos-list" id="sosList"></ul>
+  </div>
+</div>
+
+<!-- General feedback / rating modal -->
+<div class="modal" id="rateModal" role="dialog" aria-modal="true" aria-labelledby="rateTitle">
+  <div class="sheet rate">
+    <header>
+      <h3 id="rateTitle" data-i18n="rateTitle">⭐ Rate Kurukshetra Saathi</h3>
+      <button class="icon-btn" id="rateClose" type="button" aria-label="Close">✕</button>
+    </header>
+    <form class="form" id="rateForm"></form>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — paste your n8n PRODUCTION webhook URLs here
+   (each Webhook node → "Production URL")
+   ========================================================= */
+const N8N_BASE = 'https://n8n-workflow-test.duckdns.org/webhook';
+const CONFIG = {
+  INFO_URL:        N8N_BASE + '/chat_InfoBotKkr',     // District InfoBot
+  GITA_URL:        N8N_BASE + '/gita_chat',           // Gita Saathi
+  FEEDBACK_URL:    N8N_BASE + '/infobot_feedback',    // 👍 / 👎 on each answer
+  GENFEEDBACK_URL: N8N_BASE + '/infobot_genfeedback', // ⭐ rating form
+  TIMEOUT_MS: 90000
+};
+
+/* ---------------- i18n ---------------- */
+const I18N = {
+  en: {
+    title:'Kurukshetra Saathi', subtitle:'Dharmakshetra · Land of the Bhagavad Gita',
+    modeInfo:'District Info', modeInfoSub:'tourism · services', modeGita:'Gita Saathi', modeGitaSub:'wisdom of the Gita',
+    info: {
+      shloka:'धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः ।',
+      shlokaTr:'“On the field of Dharma, the field of the Kurus…” — Bhagavad Gita 1.1',
+      welcomeTitle:'Pranam! How may I guide you?',
+      welcomeLead:'Ask about sacred tirthas, the 48 Kos Parikrama, how to reach a place, where to stay, district officials, statistics or emergency help.',
+      placeholder:'Ask anything about Kurukshetra…',
+      thinking:['Consulting the district records…','Searching official sources…','Preparing your answer…']
+    },
+    gita: {
+      shloka:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।',
+      shlokaTr:'“Your right is to your actions alone, never to their fruits.” — Bhagavad Gita 2.47',
+      welcomeTitle:'Seek guidance from the Gita',
+      welcomeLead:'Share a question or a situation from life — stress, duty, relationships, purpose — and receive guidance from the eternal teachings Lord Krishna gave Arjuna, here at Kurukshetra.',
+      placeholder:'Ask the Gita a question from your life…',
+      thinking:['Turning the pages of the Gita…','Reflecting on the shlokas…','Preparing guidance…']
+    },
+    send:'Send', speak:'Speak', newChat:'New chat', emergency:'Emergency numbers', rateUs:'Rate us',
+    emergencyTitle:'🚨 Emergency Helplines',
+    disclaimer:'Answers come from official district sources where available; please verify important details.',
+    listen:'🔊 Listen', stop:'⏹ Stop', copy:'📋 Copy', copied:'✓ Copied', retry:'↻ Retry',
+    up:'👍', down:'👎', fbPlaceholder:'What was wrong? (optional)', fbSend:'Send', fbThanks:'🙏 Thank you for your feedback',
+    cached:'⚡ Quick answer', official:'✅ Official source', aiGen:'⚠️ AI-generated — please verify',
+    errNet:'I could not reach the server. Please check your internet connection and try again.',
+    errTimeout:'This is taking longer than usual. Please try again in a moment.',
+    errServer:'The server had trouble answering. Please try again.',
+    errEmpty:'I did not receive an answer. Please rephrase your question.',
+    rateTitle:'⭐ Rate Kurukshetra Saathi',
+    f_overall:'Overall rating', f_freq:'How often do you use it?', f_helpful:'Were the answers helpful?',
+    f_speed:'Response speed', f_again:'Would you use it again?', f_email:'Email (optional)',
+    f_comments:'Suggestions or comments', f_consent:'I agree that my feedback may be stored to improve this service.',
+    f_submit:'Submit feedback', f_thanks:'🙏 Thank you! Your feedback has been recorded.', f_err:'Could not submit. Please try again.',
+    f_needRating:'Please select a star rating and tick the consent box.',
+    opt:{'First time':'First time','Daily':'Daily','Weekly':'Weekly','Monthly':'Monthly','Occasionally':'Occasionally',
+         'Very':'Very','Somewhat':'Somewhat','Not really':'Not really',
+         'Very fast':'Very fast','Fast':'Fast','Okay':'Okay','Slow':'Slow',
+         'Definitely':'Definitely','Maybe':'Maybe','No':'No'}
+  },
+  hi: {
+    title:'कुरुक्षेत्र साथी', subtitle:'धर्मक्षेत्र · श्रीमद्भगवद्गीता की जन्मभूमि',
+    modeInfo:'ज़िला जानकारी', modeInfoSub:'पर्यटन · सेवाएँ', modeGita:'गीता साथी', modeGitaSub:'गीता का ज्ञान',
+    info: {
+      shloka:'धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः ।',
+      shlokaTr:'“धर्म की भूमि, कुरुओं की भूमि पर…” — श्रीमद्भगवद्गीता 1.1',
+      welcomeTitle:'प्रणाम! मैं आपकी क्या सहायता करूँ?',
+      welcomeLead:'पवित्र तीर्थों, 48 कोस परिक्रमा, किसी स्थान तक कैसे पहुँचें, ठहरने की व्यवस्था, ज़िला अधिकारी, आँकड़े या आपातकालीन सहायता — कुछ भी पूछें।',
+      placeholder:'कुरुक्षेत्र के बारे में कुछ भी पूछें…',
+      thinking:['ज़िले के अभिलेख देखे जा रहे हैं…','आधिकारिक स्रोत खोजे जा रहे हैं…','आपका उत्तर तैयार हो रहा है…']
+    },
+    gita: {
+      shloka:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।',
+      shlokaTr:'“तुम्हारा अधिकार केवल कर्म पर है, उसके फल पर कभी नहीं।” — श्रीमद्भगवद्गीता 2.47',
+      welcomeTitle:'गीता से मार्गदर्शन पाएँ',
+      welcomeLead:'जीवन का कोई प्रश्न या परिस्थिति साझा करें — तनाव, कर्तव्य, संबंध, जीवन का उद्देश्य — और कुरुक्षेत्र की इसी धरती पर श्रीकृष्ण द्वारा अर्जुन को दिए गए शाश्वत उपदेशों से मार्गदर्शन पाएँ।',
+      placeholder:'अपने जीवन से जुड़ा प्रश्न गीता से पूछें…',
+      thinking:['गीता के पृष्ठ पलटे जा रहे हैं…','श्लोकों पर मनन हो रहा है…','मार्गदर्शन तैयार हो रहा है…']
+    },
+    send:'भेजें', speak:'बोलें', newChat:'नई बातचीत', emergency:'आपातकालीन नंबर', rateUs:'रेटिंग दें',
+    emergencyTitle:'🚨 आपातकालीन हेल्पलाइन',
+    disclaimer:'उत्तर यथासंभव ज़िले के आधिकारिक स्रोतों पर आधारित हैं; महत्वपूर्ण जानकारी की पुष्टि अवश्य करें।',
+    listen:'🔊 सुनें', stop:'⏹ रोकें', copy:'📋 कॉपी', copied:'✓ कॉपी हुआ', retry:'↻ पुनः प्रयास',
+    up:'👍', down:'👎', fbPlaceholder:'क्या गलत था? (वैकल्पिक)', fbSend:'भेजें', fbThanks:'🙏 आपकी प्रतिक्रिया के लिए धन्यवाद',
+    cached:'⚡ त्वरित उत्तर', official:'✅ आधिकारिक स्रोत', aiGen:'⚠️ AI द्वारा तैयार — कृपया पुष्टि करें',
+    errNet:'सर्वर से संपर्क नहीं हो सका। कृपया इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।',
+    errTimeout:'उत्तर में सामान्य से अधिक समय लग रहा है। कृपया थोड़ी देर बाद फिर प्रयास करें।',
+    errServer:'सर्वर उत्तर देने में असमर्थ रहा। कृपया फिर से प्रयास करें।',
+    errEmpty:'कोई उत्तर प्राप्त नहीं हुआ। कृपया प्रश्न दूसरे शब्दों में पूछें।',
+    rateTitle:'⭐ कुरुक्षेत्र साथी को रेटिंग दें',
+    f_overall:'कुल रेटिंग', f_freq:'आप इसे कितनी बार उपयोग करते हैं?', f_helpful:'क्या उत्तर उपयोगी थे?',
+    f_speed:'उत्तर की गति', f_again:'क्या आप इसे फिर उपयोग करेंगे?', f_email:'ईमेल (वैकल्पिक)',
+    f_comments:'सुझाव या टिप्पणी', f_consent:'मैं सहमत हूँ कि सेवा सुधारने हेतु मेरी प्रतिक्रिया संग्रहीत की जा सकती है।',
+    f_submit:'प्रतिक्रिया भेजें', f_thanks:'🙏 धन्यवाद! आपकी प्रतिक्रिया दर्ज हो गई है।', f_err:'भेजा नहीं जा सका। कृपया पुनः प्रयास करें।',
+    f_needRating:'कृपया स्टार रेटिंग चुनें और सहमति बॉक्स पर टिक करें।',
+    opt:{'First time':'पहली बार','Daily':'रोज़','Weekly':'साप्ताहिक','Monthly':'मासिक','Occasionally':'कभी-कभी',
+         'Very':'बहुत','Somewhat':'कुछ हद तक','Not really':'नहीं',
+         'Very fast':'बहुत तेज़','Fast':'तेज़','Okay':'ठीक','Slow':'धीमी',
+         'Definitely':'ज़रूर','Maybe':'शायद','No':'नहीं'}
+  }
+};
+
+/* Quick questions. Hindi chips send the English query with language=hi
+   (the workflow's site matching works best with English names). */
+const CHIPS = {
+  info: [
+    {i:'🛕', en:'Tourist places', hi:'पर्यटन स्थल', d_en:'Top sites to visit', d_hi:'प्रमुख दर्शनीय स्थल', q:'Tourist places in Kurukshetra'},
+    {i:'🌊', en:'Brahma Sarovar', hi:'ब्रह्म सरोवर', d_en:'The sacred tank', d_hi:'पवित्र सरोवर', q:'Tell me about Brahma Sarovar'},
+    {i:'🌳', en:'Jyotisar', hi:'ज्योतिसर', d_en:'Where the Gita was spoken', d_hi:'गीता उपदेश स्थली', q:'Tell me about Jyotisar'},
+    {i:'🚩', en:'48 Kos Parikrama', hi:'48 कोस परिक्रमा', d_en:'The sacred circuit', d_hi:'पवित्र तीर्थ परिक्रमा', q:'What is 48 Kos Parikrama?'},
+    {i:'🧭', en:'How to reach Jyotisar', hi:'ज्योतिसर कैसे पहुँचें', d_en:'Directions & distance', d_hi:'रास्ता और दूरी', q:'How to reach Jyotisar'},
+    {i:'🏨', en:'Where to stay', hi:'कहाँ ठहरें', d_en:'Tourist complexes, dharamshalas', d_hi:'पर्यटक परिसर, धर्मशालाएँ', q:'Where to stay in Kurukshetra (hotel, dharamshala)'},
+    {i:'👤', en:'Who is the DC?', hi:'उपायुक्त कौन हैं?', d_en:'District officials', d_hi:'ज़िला अधिकारी', q:'Who is the Deputy Commissioner of Kurukshetra?'},
+    {i:'📊', en:'Population & literacy', hi:'जनसंख्या व साक्षरता', d_en:'Census statistics', d_hi:'जनगणना आँकड़े', q:'What is the population and literacy rate of Kurukshetra?'},
+    {i:'🎭', en:'Mahabharat Anubhav Kendra', hi:'महाभारत अनुभव केंद्र', d_en:'Immersive experience', d_hi:'अनूठा अनुभव', q:'Tell me about Mahabharat Anubhav Kendra'}
+  ],
+  gita: [
+    {i:'😟', en:'I feel stressed', hi:'मन अशांत है', d_en:'Finding inner calm', d_hi:'मन की शांति', q:'I feel stressed and anxious. What does the Bhagavad Gita advise?'},
+    {i:'⚙️', en:'What is Karma Yoga?', hi:'कर्मयोग क्या है?', d_en:'Action without attachment', d_hi:'निष्काम कर्म', q:'What is Karma Yoga according to the Bhagavad Gita?'},
+    {i:'🔥', en:'Controlling anger', hi:'क्रोध पर नियंत्रण', d_en:'Mastering the mind', d_hi:'मन पर विजय', q:'How can I control anger according to the Bhagavad Gita?'},
+    {i:'🎯', en:'Purpose of life', hi:'जीवन का उद्देश्य', d_en:'Svadharma', d_hi:'स्वधर्म', q:'What does the Bhagavad Gita say about the purpose of life?'},
+    {i:'📉', en:'Facing failure', hi:'असफलता का सामना', d_en:'Equanimity in results', d_hi:'समत्व भाव', q:'How should I deal with failure, according to the Bhagavad Gita?'},
+    {i:'⚖️', en:'Duty or desire?', hi:'कर्तव्य या इच्छा?', d_en:'Making hard choices', d_hi:'कठिन निर्णय', q:'How do I choose between my duty and my personal desires, according to the Gita?'},
+    {i:'🧘', en:'Meditation', hi:'ध्यान', d_en:'Dhyana Yoga', d_hi:'ध्यान योग', q:'What does the Bhagavad Gita teach about meditation?'},
+    {i:'🏹', en:'Why Kurukshetra?', hi:'कुरुक्षेत्र ही क्यों?', d_en:'The land of the Gita', d_hi:'गीता की भूमि', q:'Why was the Bhagavad Gita spoken at Kurukshetra, and what is Jyotisar?'}
+  ]
+};
+
+const SOS = [
+  ['Police / Fire & Rescue','पुलिस / अग्निशमन','112'], ['Ambulance','एम्बुलेंस','102'],
+  ['Disaster Management','आपदा प्रबंधन','108'], ['Women Helpline','महिला हेल्पलाइन','1091'],
+  ['Women (Domestic Violence)','महिला (घरेलू हिंसा)','181'], ['Children Helpline','चाइल्ड हेल्पलाइन','1098'],
+  ['Road Accident Emergency','सड़क दुर्घटना आपात सेवा','1073'], ['Natural Calamities Relief','प्राकृतिक आपदा राहत','1070'],
+  ['First Aid','प्राथमिक चिकित्सा','1097'], ['Tele-MANAS (mental health)','टेली-मानस (मानसिक स्वास्थ्य)','14416'],
+  ['National Health Helpline','राष्ट्रीय स्वास्थ्य हेल्पलाइन','1800-180-1104']
+];
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const sessionId = (() => {
+  let id = null;
+  try{ id = sessionStorage.getItem('kkr_sid'); }catch(e){}
+  if(!id){ id = Date.now().toString(36)+Math.random().toString(36).slice(2,8); try{ sessionStorage.setItem('kkr_sid',id);}catch(e){} }
+  return id;
+})();
+const deviceType = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+
+function chakraSVG(size, color='#f2b33d', spin=false){
+  const spokes = Array.from({length:24},(_,i)=>{
+    const a=i*15*Math.PI/180; return `<line x1="50" y1="50" x2="${(50+40*Math.cos(a)).toFixed(2)}" y2="${(50+40*Math.sin(a)).toFixed(2)}"/>`;
+  }).join('');
+  const dots = Array.from({length:24},(_,i)=>{
+    const a=(i*15+7.5)*Math.PI/180; return `<circle cx="${(50+44*Math.cos(a)).toFixed(2)}" cy="${(50+44*Math.sin(a)).toFixed(2)}" r="1.6"/>`;
+  }).join('');
+  return `<svg class="chakra${spin?' spin':''}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="${color}" stroke-width="4"/>
+    <g stroke="${color}" stroke-width="1.6">${spokes}</g><g fill="${color}">${dots}</g>
+    <circle cx="50" cy="50" r="9" fill="${color}"/><circle cx="50" cy="50" r="4" fill="#0a1233"/></svg>`;
+}
+function featherIcon(size){ return `<svg width="${size}" height="${size*2}" viewBox="0 0 200 400" aria-hidden="true"><use href="#feather"/></svg>`; }
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* Small, safe markdown renderer */
+function inlineMD(s){
+  s = escapeHTML(s);
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/(^|[^"=>])(https?:\/\/[^\s<]+)/g, (m, pre, url) => {
+    let trail=''; while(/[.,;:!?)\]]$/.test(url)){ trail=url.slice(-1)+trail; url=url.slice(0,-1); }
+    let label = url.replace(/^https?:\/\/(www\.)?/,''); if(label.length>48) label=label.slice(0,45)+'…';
+    return `${pre}<a href="${url}" target="_blank" rel="noopener">${label}</a>${trail}`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,!?]|$)/g, '$1<em>$2</em>');
+  return s;
+}
+function renderMD(text){
+  const lines = text.replace(/\r/g,'').split('\n');
+  let html='', list=null, para=[];
+  const flush=()=>{ if(para.length){ html+='<p>'+para.join('<br>')+'</p>'; para=[]; } };
+  const close=()=>{ if(list){ html+=`</${list}>`; list=null; } };
+  for(const raw of lines){
+    const line = raw.trim(); let m;
+    if(!line){ flush(); close(); continue; }
+    if(/^([-─━═_.]{3,}|\*{3,})$/.test(line)){ flush(); close(); html+='<hr>'; continue; }
+    if((m=line.match(/^#{1,6}\s+(.*)$/))){ flush(); close(); html+=`<h3>${inlineMD(m[1])}</h3>`; continue; }
+    if((m=line.match(/^(?:[•●▪◦*-])\s+(.*)$/))){ flush(); if(list!=='ul'){ close(); html+='<ul>'; list='ul'; } html+=`<li>${inlineMD(m[1])}</li>`; continue; }
+    if((m=line.match(/^(\d+)[.)]\s+(.*)$/))){ flush(); if(list!=='ol'){ close(); html+='<ol>'; list='ol'; } html+=`<li>${inlineMD(m[2])}</li>`; continue; }
+    close(); para.push(inlineMD(line));
+  }
+  flush(); close(); return html;
+}
+function plainText(text){
+  return text.replace(/\*\*/g,'').replace(/https?:\/\/\S+/g,'').replace(/[─━═]{3,}/g,'')
+             .replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').replace(/\n{2,}/g,'\n').trim();
+}
+
+/* ---------------- state ---------------- */
+const state = {
+  lang: store.get('kkr_lang')==='hi' ? 'hi' : 'en',
+  mode: store.get('kkr_mode')==='gita' ? 'gita' : 'info',
+  busy: false
+};
+const t = k => I18N[state.lang][k];
+const tm = k => I18N[state.lang][state.mode][k];
+const chats = { info: $('#chat-info'), gita: $('#chat-gita') };
+const input = $('#input'), sendBtn = $('#sendBtn');
+const curChat = () => chats[state.mode];
+const timeNow = () => new Date().toLocaleTimeString(state.lang==='hi'?'hi-IN':'en-IN',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------------- welcome & chips ---------------- */
+function renderWelcome(mode){
+  const box = chats[mode];
+  let w = box.querySelector('.welcome');
+  if(!w){
+    if(box.querySelector('.msg')) return;      // conversation already started
+    w = document.createElement('section'); w.className='welcome'; box.prepend(w);
+  }
+  const L = I18N[state.lang][mode];
+  w.innerHTML = `<div style="display:flex;justify-content:center">${mode==='gita' ? featherIcon(36) : chakraSVG(64,'#0d5e74',true)}</div>
+    <div class="shloka">${L.shloka}</div><div class="shloka-tr">${escapeHTML(L.shlokaTr)}</div>
+    <h2>${escapeHTML(L.welcomeTitle)}</h2><p class="lead">${escapeHTML(L.welcomeLead)}</p>
+    <div class="divider">✦</div><div class="chips"></div>`;
+  const chipsBox = w.querySelector('.chips');
+  CHIPS[mode].forEach(c => {
+    const b = document.createElement('button'); b.type='button'; b.className='chip';
+    b.innerHTML = `<span class="ci">${c.i}</span><span>${escapeHTML(c[state.lang])}<small>${escapeHTML(state.lang==='hi'?c.d_hi:c.d_en)}</small></span>`;
+    b.onclick = () => ask(c[state.lang], c.q);
+    chipsBox.appendChild(b);
+  });
+}
+function renderSOS(){
+  $('#sosList').innerHTML = SOS.map(([en,hi,num]) =>
+    `<li><a href="tel:${num.replace(/-/g,'')}"><span>${state.lang==='hi'?hi:en}</span><b>📞 ${num}</b></a></li>`).join('');
+}
+
+function applyLang(){
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v=t(el.dataset.i18n); if(typeof v==='string') el.textContent=v; });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title=t(el.dataset.i18nTitle); el.setAttribute('aria-label', el.title); });
+  document.querySelectorAll('.lang-toggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang===state.lang));
+  input.placeholder = tm('placeholder');
+  document.title = state.lang==='hi' ? 'कुरुक्षेत्र साथी · धर्मक्षेत्र' : 'Kurukshetra Saathi · Dharmakshetra';
+  renderWelcome('info'); renderWelcome('gita'); renderSOS(); buildRateForm();
+  if(recog) recog.lang = state.lang==='hi' ? 'hi-IN' : 'en-IN';
+}
+function applyMode(){
+  document.body.classList.toggle('gita', state.mode==='gita');
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-selected', b.dataset.mode===state.mode));
+  chats.info.hidden = state.mode!=='info'; chats.gita.hidden = state.mode!=='gita';
+  input.placeholder = tm('placeholder');
+}
+
+/* ---------------- messages ---------------- */
+function scrollDown(){ const c=curChat(); requestAnimationFrame(()=> c.scrollTop=c.scrollHeight); }
+
+function addUser(text){
+  curChat().querySelector('.welcome')?.remove();
+  const el = document.createElement('div'); el.className='msg user';
+  el.innerHTML = `<div class="avatar">${state.lang==='hi'?'आ':'Y'}</div>
+    <div class="bubble">${escapeHTML(text).replace(/\n/g,'<br>')}<div class="time" style="text-align:right;margin-top:4px">${timeNow()}</div></div>`;
+  curChat().appendChild(el); scrollDown();
+}
+function botAvatar(mode){ return mode==='gita' ? '<span style="font-size:1.1rem">🪶</span>' : chakraSVG(24); }
+
+function addTyping(mode){
+  const el = document.createElement('div'); el.className='msg bot typing';
+  const msgs = I18N[state.lang][mode].thinking;
+  el.innerHTML = `<div class="avatar">${botAvatar(mode)}</div><div class="bubble">${chakraSVG(22, mode==='gita'?'#f08a1c':'#0d5e74')}<span class="tt">${msgs[0]}</span></div>`;
+  chats[mode].appendChild(el); scrollDown();
+  let i=0; const iv=setInterval(()=>{ i=(i+1)%msgs.length; const s=el.querySelector('.tt'); if(s) s.textContent=msgs[i]; },3500);
+  return () => { clearInterval(iv); el.remove(); };
+}
+
+function mkAct(label){ const b=document.createElement('button'); b.type='button'; b.className='act'; b.textContent=label; return b; }
+
+function addBot(mode, text, opts={}){
+  const el = document.createElement('div'); el.className='msg bot'+(opts.error?' err':'');
+  let badges = '';
+  if(!opts.error){
+    if(opts.cached) badges += `<span class="badge">${t('cached')}</span>`;
+    if(mode==='info'){
+      if(opts.responseType==='website_scraped') badges += `<span class="badge ok">${t('official')}</span>`;
+      else if(['ai_fallback','not_available'].includes(opts.responseType)) badges += `<span class="badge warn">${t('aiGen')}</span>`;
+    }
+  }
+  el.innerHTML = `<div class="avatar">${botAvatar(mode)}</div>
+    <div class="bubble">${badges ? '<div>'+badges+'</div>' : ''}<div class="content">${renderMD(text)}</div><div class="actions"></div></div>`;
+  const actions = el.querySelector('.actions');
+
+  if(opts.error){
+    if(opts.retry){ const r=mkAct(t('retry')); r.onclick=()=>{ el.remove(); opts.retry(); }; actions.appendChild(r); }
+  } else {
+    if(opts.sourceUrl && mode==='info'){
+      const a=document.createElement('a'); a.className='act'; a.href=opts.sourceUrl; a.target='_blank'; a.rel='noopener';
+      a.textContent='🔗 '+opts.sourceUrl.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]; actions.appendChild(a);
+    }
+    if('speechSynthesis' in window){
+      const l=mkAct(t('listen'));
+      l.onclick=()=>{
+        if(speechSynthesis.speaking){ speechSynthesis.cancel(); l.textContent=t('listen'); return; }
+        const u=new SpeechSynthesisUtterance(plainText(text));
+        u.lang=/[ऀ-ॿ]/.test(text)?'hi-IN':'en-IN';
+        u.onend=u.onerror=()=>l.textContent=t('listen');
+        speechSynthesis.speak(u); l.textContent=t('stop');
+      };
+      actions.appendChild(l);
+    }
+    const c=mkAct(t('copy'));
+    c.onclick=async()=>{ try{ await navigator.clipboard.writeText(text); c.textContent=t('copied'); setTimeout(()=>c.textContent=t('copy'),1600);}catch(e){} };
+    actions.appendChild(c);
+    if(opts.responseId) addFeedbackButtons(actions, mode, opts.responseId);
+  }
+  const tmEl=document.createElement('span'); tmEl.className='time'; tmEl.textContent=timeNow(); actions.appendChild(tmEl);
+  chats[mode].appendChild(el); scrollDown();
+}
+
+/* 👍 / 👎 feedback per answer → n8n "infobot_feedback" */
+function sendFeedback(payload){
+  return fetch(CONFIG.FEEDBACK_URL, { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ ...payload, sessionId, deviceType, language: state.lang }) }).catch(()=>{});
+}
+function addFeedbackButtons(actions, mode, responseId){
+  const bot = mode==='gita' ? 'gita' : 'infobot';
+  const up=mkAct(t('up')), down=mkAct(t('down'));
+  up.title='Helpful'; down.title='Not helpful';
+  const done = () => { up.remove(); down.remove(); actions.querySelector('.fb-box')?.remove();
+    const s=document.createElement('span'); s.className='fb-thanks'; s.textContent=t('fbThanks'); actions.insertBefore(s, actions.querySelector('.time')); };
+  up.onclick = () => { sendFeedback({ bot, response_id:responseId, rating:'up' }); done(); };
+  down.onclick = () => {
+    if(actions.querySelector('.fb-box')) return;
+    down.classList.add('on');
+    const box=document.createElement('form'); box.className='fb-box';
+    box.innerHTML=`<input maxlength="500" placeholder="${escapeHTML(t('fbPlaceholder'))}" aria-label="${escapeHTML(t('fbPlaceholder'))}"><button class="act" type="submit">${t('fbSend')}</button>`;
+    box.onsubmit = e => { e.preventDefault(); sendFeedback({ bot, response_id:responseId, rating:'down', comment: box.querySelector('input').value }); done(); };
+    actions.appendChild(box); box.querySelector('input').focus(); scrollDown();
+  };
+  actions.append(up, down);
+}
+
+/* Parse the n8n reply */
+function parseReply(data){
+  if(Array.isArray(data)) data = data[0] || {};
+  if(data && data.json) data = data.json;
+  if(typeof data === 'string') return { text:data };
+  let text = data.reply || data.response || data.answer || data.output || data.text || '';
+  // remove any legacy feedback footer
+  const fb = String(text).match(/\n*[─━-]{5,}\s*\n[^\n]*\n?[^\n]*?(https:\/\/script\.google\.com\/\S+)\s*$/);
+  if(fb) text = text.slice(0, fb.index);
+  return { text:String(text).trim(), responseId:data.response_id || '', cached:data.cached===true || data.source==='cache',
+           responseType:data.response_type || data.Response_Type || '', sourceUrl:data.source_url || '' };
+}
+
+async function ask(displayText, queryText){
+  if(state.busy) return;
+  const q = (queryText || displayText).trim(); if(!q) return;
+  const mode = state.mode;
+  state.busy = true; sendBtn.disabled = true;
+  addUser(displayText);
+  const language = /[ऀ-ॿ]/.test(displayText) ? 'hi' : state.lang;
+  const stopTyping = addTyping(mode);
+  const ctrl = new AbortController(); const timer = setTimeout(()=>ctrl.abort(), CONFIG.TIMEOUT_MS);
+  const retry = () => { if(state.mode!==mode) switchMode(mode); ask(displayText, queryText); };
+  try{
+    const res = await fetch(mode==='gita' ? CONFIG.GITA_URL : CONFIG.INFO_URL, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ question:q, message:q, language, deviceType, sessionId }), signal: ctrl.signal
+    });
+    const raw = await res.text(); stopTyping();
+    if(!res.ok) throw Object.assign(new Error('server'), {kind:'server', status:res.status});
+    let data; try{ data=JSON.parse(raw); }catch(e){ data=raw; }
+    const r = parseReply(data);
+    if(!r.text) addBot(mode, t('errEmpty'), {error:true, retry}); else addBot(mode, r.text, r);
+  }catch(err){
+    stopTyping(); console.error('[KKR Saathi]', err);
+    addBot(mode, err.name==='AbortError' ? t('errTimeout') : err.kind==='server' ? t('errServer') : t('errNet'), {error:true, retry});
+  }finally{
+    clearTimeout(timer); state.busy=false; sendBtn.disabled=!input.value.trim(); input.focus({preventScroll:true});
+  }
+}
+
+/* ---------------- ⭐ General feedback form → n8n "infobot_genfeedback" ---------------- */
+function radios(name, values){
+  return `<div class="opts">${values.map(v=>`<label style="font-weight:400;margin:0"><input type="radio" name="${name}" value="${v}"><span>${escapeHTML(t('opt')[v])}</span></label>`).join('')}</div>`;
+}
+function buildRateForm(){
+  const f = $('#rateForm'); if(!f) return;
+  const stars = [5,4,3,2,1].map(n=>`<input type="radio" id="st${n}" name="Overall_Rating" value="${n}"><label for="st${n}" title="${n}">★</label>`).join('');
+  f.innerHTML = `
+    <div><label>${t('f_overall')}</label><div class="stars">${stars}</div></div>
+    <div><label>${t('f_freq')}</label>${radios('Usage_Frequency',['First time','Daily','Weekly','Monthly','Occasionally'])}</div>
+    <div><label>${t('f_helpful')}</label>${radios('Answers_Helpful',['Very','Somewhat','Not really'])}</div>
+    <div><label>${t('f_speed')}</label>${radios('Response_Speed',['Very fast','Fast','Okay','Slow'])}</div>
+    <div><label>${t('f_again')}</label>${radios('Use_Again',['Definitely','Maybe','No'])}</div>
+    <div><label for="rfEmail">${t('f_email')}</label><input type="email" id="rfEmail" name="Email" maxlength="120"></div>
+    <div><label for="rfCom">${t('f_comments')}</label><textarea id="rfCom" name="Additional_Comments" maxlength="2000"></textarea></div>
+    <label class="consent" style="font-weight:400"><input type="checkbox" name="consent"> <span>${t('f_consent')}</span></label>
+    <div class="form-msg" id="rfMsg" role="status"></div>
+    <button class="btn" type="submit">${t('f_submit')}</button>`;
+}
+$('#rateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f=e.target, fd=new FormData(f), msg=$('#rfMsg'), btn=f.querySelector('.btn');
+  if(!fd.get('Overall_Rating') || !fd.get('consent')){ msg.style.color='var(--danger)'; msg.textContent=t('f_needRating'); return; }
+  const body = Object.fromEntries(fd.entries()); body.consent = !!fd.get('consent');
+  btn.disabled = true; msg.textContent='…';
+  try{
+    const r = await fetch(CONFIG.GENFEEDBACK_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    if(!r.ok) throw new Error(r.status);
+    msg.style.color='var(--feather)'; msg.textContent=t('f_thanks'); store.set('kkr_rated','1');
+    setTimeout(()=>{ $('#rateModal').classList.remove('open'); buildRateForm(); }, 1800);
+  }catch(err){ msg.style.color='var(--danger)'; msg.textContent=t('f_err'); btn.disabled=false; }
+});
+
+/* ---------------- composer, voice, toggles ---------------- */
+function autoGrow(){ input.style.height='auto'; input.style.height=Math.min(input.scrollHeight,140)+'px'; }
+input.addEventListener('input', ()=>{ autoGrow(); sendBtn.disabled = state.busy || !input.value.trim(); });
+input.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); $('#form').requestSubmit(); } });
+$('#form').addEventListener('submit', e=>{
+  e.preventDefault(); const v=input.value.trim(); if(!v || state.busy) return;
+  input.value=''; autoGrow(); sendBtn.disabled=true; ask(v);
+});
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+if(SR){
+  recog = new SR(); recog.interimResults = true;
+  const mic=$('#micBtn'); mic.hidden=false;
+  recog.onresult = e => { input.value=Array.from(e.results).map(r=>r[0].transcript).join(''); autoGrow(); sendBtn.disabled=!input.value.trim(); };
+  recog.onend = recog.onerror = () => mic.classList.remove('rec');
+  mic.onclick = () => {
+    if(mic.classList.contains('rec')){ recog.stop(); return; }
+    recog.lang = state.lang==='hi' ? 'hi-IN' : 'en-IN';
+    try{ recog.start(); mic.classList.add('rec'); }catch(e){}
+  };
+}
+
+function switchMode(m){ state.mode=m; store.set('kkr_mode',m); applyMode(); }
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => switchMode(b.dataset.mode));
+document.querySelectorAll('.lang-toggle button').forEach(b => b.onclick = () => { state.lang=b.dataset.lang; store.set('kkr_lang',state.lang); applyLang(); });
+$('#clearBtn').onclick = () => { if('speechSynthesis' in window) speechSynthesis.cancel(); location.reload(); };
+
+function modal(id, openBtn, closeBtn){
+  const m=$(id);
+  $(openBtn).onclick=()=>m.classList.add('open');
+  $(closeBtn).onclick=()=>m.classList.remove('open');
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
+}
+modal('#sosModal','#sosBtn','#sosClose');
+modal('#rateModal','#rateBtn','#rateClose');
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open')); });
+
+/* init */
+$('#hdrChakra').innerHTML = chakraSVG(46,'#f2b33d',true);
+applyMode(); applyLang();
+
+</script>
+</body>
+</html>
