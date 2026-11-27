@@ -64,7 +64,16 @@ body.gita .modes button{color:#CFE3E8}
 .welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 8px 20px}
 .welcome .emblem{width:72px;height:72px;color:var(--madder);margin-bottom:10px;opacity:.9}
 body.gita .welcome .emblem{color:var(--sarovar)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.chiprow{position:relative}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;scroll-behavior:smooth;scroll-snap-type:x proximity}
+.chips button{scroll-snap-align:start}
+.chiprow.fade-r .chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.chiprow.fade-l .chips{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}
+.chiprow.fade-l.fade-r .chips{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.chip-arrow{position:absolute;top:1px;z-index:2;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rule);background:#fff;color:var(--madder);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 1px 3px rgba(34,28,24,.15)}
+.chip-arrow svg{width:16px;height:16px}
+.chip-arrow.left{left:-4px}.chip-arrow.right{right:-4px}
+.chip-arrow[hidden]{display:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px 5px 9px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
 .chips button:hover{border-color:var(--madder)}
@@ -190,7 +199,11 @@ dialog::backdrop{background:rgba(34,28,24,.55)}
     <div class="composer">
       <div class="composer-inner">
         <ul class="suggest" id="sugList" role="listbox" hidden></ul>
-        <div class="chips" id="chips" role="list"></div>
+        <div class="chiprow">
+          <button class="chip-arrow left" type="button" id="chipL" aria-label="Scroll left" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div class="chips" id="chips" role="list"></div>
+          <button class="chip-arrow right" type="button" id="chipR" aria-label="Scroll right" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
         <form class="field" id="form" autocomplete="off">
           <div class="typebox">
             <div class="ghost" id="ghost" aria-hidden="true"></div>
@@ -866,21 +879,69 @@ const IC = {
   phone:'<path d="M5 4h3.5l1.7 4.3-2.3 1.4a11 11 0 0 0 6.4 6.4l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
   book:'<path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5zM12 6v13.5"/>',
   leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l8-8"/>',
+  tree:'<path d="M12 21v-7M12 14c-4 0-7-2.2-7-5.2C5 5.6 8 3 12 3s7 2.6 7 5.8c0 3-3 5.2-7 5.2zM9 21h6M12 14l-3-3M12 12l3-2.5"/>',
+  route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+  bed:'<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/>',
+  people:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 14.2c2.6-.3 4.8 1.2 5.5 4.3"/>',
+  card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  doc:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',
+  home:'<path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5"/>',
+  flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.3-4 2.5-5 .2 2 1 3 2 3.3C11 9 11 6 12 3z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   lotus:'<path d="M12 4c2 2.5 2.8 5.2 2.8 8 0 2.6-1.2 5-2.8 6.5C10.4 17 9.2 14.6 9.2 12c0-2.8.8-5.5 2.8-8z"/><path d="M9.3 10C6.8 9 4.5 9 3 9.5c.3 4.5 3.6 9 9 9M14.7 10c2.5-1 4.8-1 6.3-.5-.3 4.5-3.6 9-9 9"/><path d="M4 21h16"/>'
 };
 const svg = (k,cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const CHIP_QUERY = ['Who is the DC?','Tell me about Brahma Sarovar','How to reach Kurukshetra?','Tourist places in Kurukshetra','Emergency numbers'];
+// sample questions in the row above the input: [icon, English label, Hindi label, query sent to the workflow]
 const CHIPS = {
-  info: [['officer',0],['water',1],['pin',2],['temple',3],['phone',4]],
-  gita: [['leaf',0],['book',1],['lotus',2]]
+  info: [
+    ['officer','Who is the DC?','उपायुक्त (DC) कौन हैं?','Who is the DC?'],
+    ['water','Brahma Sarovar','ब्रह्म सरोवर','Tell me about Brahma Sarovar'],
+    ['pin','How to reach Kurukshetra?','कुरुक्षेत्र कैसे पहुँचें?','How to reach Kurukshetra?'],
+    ['temple','Tourist places','पर्यटन स्थल','Tourist places in Kurukshetra'],
+    ['phone','Emergency numbers','आपातकालीन नंबर','Emergency numbers'],
+    ['tree','Jyotisar','ज्योतिसर','What is Jyotisar?'],
+    ['route','48 Kos Parikrama','48 कोस परिक्रमा','48 Kos Parikrama'],
+    ['bed','Dharamshalas','धर्मशालाएँ','Dharamshalas in Kurukshetra'],
+    ['sun','Gita Mahotsav','गीता महोत्सव','International Gita Mahotsav'],
+    ['people','Population','जनसंख्या','Population of Kurukshetra'],
+    ['officer','Who is SP Kurukshetra?','पुलिस अधीक्षक (SP) कौन हैं?','Who is SP Kurukshetra?'],
+    ['home','Tehsils and blocks','तहसीलें और ब्लॉक','How many tehsils and blocks are in Kurukshetra?'],
+    ['card','Ration card','राशन कार्ड','Ration card information'],
+    ['doc','Land records','भूमि रिकॉर्ड','Land records'],
+    ['people','Sarpanch list','सरपंच सूची','Sarpanch list Kurukshetra']
+  ],
+  gita: [
+    ['leaf','How do I deal with stress?','तनाव से कैसे निपटें?'],
+    ['book','What does the Gita say about duty?','कर्तव्य के बारे में गीता क्या कहती है?'],
+    ['lotus','How to stay calm in failure?','असफलता में शांत कैसे रहें?'],
+    ['flame','How to control anger?','क्रोध पर नियंत्रण कैसे करें?'],
+    ['sun','What is Karma Yoga?','कर्म योग क्या है?'],
+    ['leaf','How to find peace of mind?','मन की शांति कैसे पाएँ?'],
+    ['book','How to make a hard decision?','कठिन निर्णय कैसे लें?'],
+    ['lotus','What happens after death?','मृत्यु के बाद क्या होता है?']
+  ]
 };
 $('#chips').addEventListener('wheel', e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ e.currentTarget.scrollLeft+=e.deltaY; e.preventDefault(); } }, {passive:false});
+function chipArrows(){
+  const c=$('#chips'), max=c.scrollWidth-c.clientWidth-2;
+  const l=c.scrollLeft>2, r=c.scrollLeft<max;
+  $('#chipL').hidden=!l; $('#chipR').hidden=!r;
+  c.parentElement.classList.toggle('fade-l', l); c.parentElement.classList.toggle('fade-r', r);
+}
+$('#chips').addEventListener('scroll', chipArrows, {passive:true});
+addEventListener('resize', chipArrows);
+$('#chipL').onclick=()=>{ const c=$('#chips'); c.scrollLeft-=c.clientWidth*0.7; };
+$('#chipR').onclick=()=>{ const c=$('#chips'); c.scrollLeft+=c.clientWidth*0.7; };
 function renderChips(){
   const box=$('#chips'); box.replaceChildren();
-  const list = state.mode==='gita' ? t('gitaStarters') : t('infoStarters');
-  const en = state.mode==='gita' ? T.en.gitaStarters : T.en.infoStarters;
-  CHIPS[state.mode].forEach(([ic,i])=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem');
-    b.innerHTML = svg(ic)+`<span>${esc(list[i])}</span>`; b.onclick=()=>ask(list[i], state.mode==='gita'?undefined:CHIP_QUERY[i]); box.append(b); });
+  for(const [ic,en,hi,q] of CHIPS[state.mode]){
+    const label = state.lang==='hi' ? hi : en;
+    const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem');
+    b.innerHTML = svg(ic)+`<span>${esc(label)}</span>`;
+    b.onclick=()=>ask(label, state.mode==='gita' ? undefined : q);
+    box.append(b);
+  }
+  box.scrollTo({left:0, behavior:'instant'}); requestAnimationFrame(chipArrows);
 }
 
 /* ---------------- welcome ---------------- */
