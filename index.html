@@ -384,12 +384,12 @@ body.gita .msg.bot .bubble{border-left-color:var(--saffron)}
    CONFIG — paste your n8n PRODUCTION webhook URLs here
    (each Webhook node → "Production URL")
    ========================================================= */
-const N8N_BASE = 'https://bhartiamit0703sept21.app.n8n.cloud/webhook/chat_InfoBotKkr';
+const N8N_BASE = 'https://bhartiamit0703sept21.app.n8n.cloud/webhook/';
 const CONFIG = {
-  INFO_URL:        N8N_BASE,     // District InfoBot
-  GITA_URL:        N8N_BASE,           // Gita Saathi
-  FEEDBACK_URL:    N8N_BASE,    // 👍 / 👎 on each answer
-  GENFEEDBACK_URL: N8N_BASE', // ⭐ rating form
+  INFO_URL:        N8N_BASE, + 'chat_InfoBotKkr'    // District InfoBot
+  GITA_URL:        N8N_BASE, + 'gita_chat'         // Gita Saathi
+  FEEDBACK_URL:    N8N_BASE,  + 'infobot_feedback'  // 👍 / 👎 on each answer
+  GENFEEDBACK_URL: N8N_BASE', + 'infobot_genfeedback' // ⭐ rating form
   TIMEOUT_MS: 90000
 };
 
