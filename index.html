@@ -60,15 +60,20 @@ body.gita .modes button{color:#CFE3E8}
 .log{flex:1;overflow:auto;padding:16px 16px 8px;scroll-behavior:smooth}
 .log-inner{max-width:720px;margin:0 auto}
 /* ---------- welcome ---------- */
-.welcome{padding:4px 0 12px}
+.log-inner{min-height:100%;display:flex;flex-direction:column}
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 8px 20px}
+.welcome .emblem{width:72px;height:72px;color:var(--madder);margin-bottom:10px;opacity:.9}
+body.gita .welcome .emblem{color:var(--sarovar)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--rule);border-radius:999px;padding:5px 12px 5px 9px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.chips button:hover{border-color:var(--madder)}
+.chips svg{width:17px;height:17px;color:var(--madder);flex:none}
+body.gita .chips svg{color:var(--sarovar)}
 .welcome h2{font:400 24px/1.15 var(--display);color:var(--madder);margin:0 0 6px}
-.welcome p{margin:0 0 12px;max-width:56ch;color:var(--ink-soft);font-size:15px}
+.welcome p{margin:0 auto 6px;max-width:42ch;color:var(--ink-soft);font-size:15px}
 .welcome .shloka{font:400 20px/1.45 var(--display);color:var(--sarovar);margin:6px 0 4px}
 .welcome .shloka-tr{font-size:14px;color:var(--ink-soft);margin:0 0 12px}
-.starter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
-.starter{flex-direction:column;align-items:flex-start;gap:6px}
-.starter button{background:var(--paper);border:1.5px solid var(--rule);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:14.5px;text-align:left}
-.starter button:hover{border-color:var(--madder)}
 
 /* ---------- messages ---------- */
 .msg{margin:0 0 22px}
@@ -185,6 +190,7 @@ dialog::backdrop{background:rgba(34,28,24,.55)}
     <div class="composer">
       <div class="composer-inner">
         <ul class="suggest" id="sugList" role="listbox" hidden></ul>
+        <div class="chips" id="chips" role="list"></div>
         <form class="field" id="form" autocomplete="off">
           <div class="typebox">
             <div class="ghost" id="ghost" aria-hidden="true"></div>
@@ -779,8 +785,8 @@ const T = {
     keys:'Tab completes the grey text · ↑ ↓ to pick a suggestion', allTopics:'All topics',
     disclaimer:'Answers from official district websites.',
     rate:'Rate us', newChat:'New chat',
-    infoTitle:'Namaste!', infoLead:'Ask about officials, tirthas, how to reach, stay, services or emergency numbers. Start typing to see suggestions.',
-    infoStarters:['Who is the DC?','Tell me about Brahma Sarovar','How to reach Kurukshetra?','Tourist places in Kurukshetra','Emergency numbers'],
+    infoTitle:'Namaste! I’m Kurukshetra Saathi', infoLead:'Ask me about officials, tirthas, routes, stay, services or emergency numbers.',
+    infoStarters:['Who is the DC?','Brahma Sarovar','How to reach Kurukshetra?','Tourist places','Emergency numbers'],
     gitaShloka:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।', gitaTr:'“Your right is to your actions alone, never to their fruits.” Bhagavad Gita 2.47',
     gitaLead:'Ask a question from your life. The answer comes with a shloka from the Gita.',
     gitaStarters:['How do I deal with stress?','What does the Gita say about duty?','How to stay calm in failure?'],
@@ -810,8 +816,8 @@ const T = {
     keys:'Tab से धूसर शब्द पूरे करें · ↑ ↓ से सुझाव चुनें', allTopics:'सभी विषय',
     disclaimer:'उत्तर ज़िले की आधिकारिक वेबसाइटों से।',
     rate:'रेटिंग दें', newChat:'नई चैट',
-    infoTitle:'नमस्ते!', infoLead:'अधिकारी, तीर्थ, कैसे पहुँचें, ठहरना, सेवाएँ या आपातकालीन नंबर पूछें। टाइप करते ही सुझाव दिखेंगे।',
-    infoStarters:['उपायुक्त (DC) कौन हैं?','ब्रह्म सरोवर के बारे में बताइए','कुरुक्षेत्र कैसे पहुँचें?','कुरुक्षेत्र के पर्यटन स्थल','आपातकालीन नंबर'],
+    infoTitle:'नमस्ते! मैं कुरुक्षेत्र साथी हूँ', infoLead:'अधिकारी, तीर्थ, रास्ते, ठहरना, सेवाएँ या आपातकालीन नंबर — कुछ भी पूछें।',
+    infoStarters:['उपायुक्त (DC) कौन हैं?','ब्रह्म सरोवर','कुरुक्षेत्र कैसे पहुँचें?','पर्यटन स्थल','आपातकालीन नंबर'],
     gitaShloka:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।', gitaTr:'“तुम्हारा अधिकार केवल कर्म पर है, फल पर कभी नहीं।” श्रीमद्भगवद्गीता 2.47',
     gitaLead:'अपने जीवन का कोई प्रश्न पूछें। उत्तर गीता के श्लोक के साथ मिलेगा।',
     gitaStarters:['तनाव से कैसे निपटें?','कर्तव्य के बारे में गीता क्या कहती है?','असफलता में शांत कैसे रहें?'],
@@ -851,16 +857,37 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 fetch('suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&Array.isArray(d.items)&&d.items.length){ DATA=d; } }).catch(()=>{});
 
 /* ---------------- topic index ---------------- */
+/* ---------------- icons (simple line drawings) ---------------- */
+const IC = {
+  officer:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+  water:'<path d="M3 15c2 0 2-1.5 4.5-1.5S9.5 15 12 15s2.5-1.5 4.5-1.5S19 15 21 15M3 19c2 0 2-1.5 4.5-1.5S9.5 19 12 19s2.5-1.5 4.5-1.5S19 19 21 19"/><path d="M12 3c-2.5 3-3.5 5-3.5 6.5a3.5 3.5 0 0 0 7 0C15.5 8 14.5 6 12 3z"/>',
+  pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  temple:'<path d="M12 2.5v2M8 9l4-4.5L16 9M6.5 13 12 7.5l5.5 5.5M5 13h14v8H5zM10 21v-4h4v4"/>',
+  phone:'<path d="M5 4h3.5l1.7 4.3-2.3 1.4a11 11 0 0 0 6.4 6.4l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+  book:'<path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5zM12 6v13.5"/>',
+  leaf:'<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l8-8"/>',
+  lotus:'<path d="M12 4c2 2.5 2.8 5.2 2.8 8 0 2.6-1.2 5-2.8 6.5C10.4 17 9.2 14.6 9.2 12c0-2.8.8-5.5 2.8-8z"/><path d="M9.3 10C6.8 9 4.5 9 3 9.5c.3 4.5 3.6 9 9 9M14.7 10c2.5-1 4.8-1 6.3-.5-.3 4.5-3.6 9-9 9"/><path d="M4 21h16"/>'
+};
+const svg = (k,cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const CHIP_QUERY = ['Who is the DC?','Tell me about Brahma Sarovar','How to reach Kurukshetra?','Tourist places in Kurukshetra','Emergency numbers'];
+const CHIPS = {
+  info: [['officer',0],['water',1],['pin',2],['temple',3],['phone',4]],
+  gita: [['leaf',0],['book',1],['lotus',2]]
+};
+$('#chips').addEventListener('wheel', e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ e.currentTarget.scrollLeft+=e.deltaY; e.preventDefault(); } }, {passive:false});
+function renderChips(){
+  const box=$('#chips'); box.replaceChildren();
+  const list = state.mode==='gita' ? t('gitaStarters') : t('infoStarters');
+  const en = state.mode==='gita' ? T.en.gitaStarters : T.en.infoStarters;
+  CHIPS[state.mode].forEach(([ic,i])=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','listitem');
+    b.innerHTML = svg(ic)+`<span>${esc(list[i])}</span>`; b.onclick=()=>ask(list[i], state.mode==='gita'?undefined:CHIP_QUERY[i]); box.append(b); });
+}
+
 /* ---------------- welcome ---------------- */
 function welcome(mode){
-  const w = document.createElement('section'); w.className='welcome';
-  if(mode==='info'){
-    w.innerHTML = `<h2>${esc(t('infoTitle'))}</h2><p>${esc(t('infoLead'))}</p><div class="starter"></div>`;
-    t('infoStarters').forEach((s,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s; b.onclick=()=>ask(s, T.en.infoStarters[i]); w.querySelector('.starter').append(b); });
-  } else {
-    w.innerHTML = `<p class="shloka" lang="sa">${esc(t('gitaShloka'))}</p><p class="shloka-tr">${esc(t('gitaTr'))}</p><p>${esc(t('gitaLead'))}</p><div class="starter"></div>`;
-    t('gitaStarters').forEach(s=>{ const b=document.createElement('button'); b.type='button'; b.textContent=s; b.onclick=()=>ask(s); w.querySelector('.starter').append(b); });
-  }
+  const w=document.createElement('section'); w.className='welcome';
+  if(mode==='info') w.innerHTML = svg('lotus','emblem') + `<h2>${esc(t('infoTitle'))}</h2><p>${esc(t('infoLead'))}</p>`;
+  else w.innerHTML = svg('book','emblem') + `<p class="shloka" lang="sa">${esc(t('gitaShloka'))}</p><p class="shloka-tr">${esc(t('gitaTr'))}</p><p>${esc(t('gitaLead'))}</p>`;
   return w;
 }
 function resetLog(mode){ logs[mode].replaceChildren(welcome(mode)); }
@@ -872,7 +899,7 @@ function applyLang(){
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.lang===state.lang));
   input.placeholder = state.mode==='gita' ? t('phGita') : t('phInfo');
   for(const m of ['info','gita']) if(!logs[m].querySelector('.msg')) resetLog(m);
-  buildRateForm(); renderNumbers(); updateSuggest();
+  buildRateForm(); renderNumbers(); renderChips(); updateSuggest();
 }
 function applyMode(){
   document.body.classList.toggle('gita', state.mode==='gita');
@@ -880,7 +907,7 @@ function applyMode(){
   $('#logInner').replaceChildren(logs[state.mode]);
   input.placeholder = state.mode==='gita' ? t('phGita') : t('phInfo');
   document.querySelector('meta[name=theme-color]').content = state.mode==='gita' ? '#1D4A5A' : '#6E1F1B';
-  closeSug(); scrollDown();
+  renderChips(); closeSug(); scrollDown();
 }
 function switchMode(m){ state.mode=m; store.set('kkr_mode',m); applyMode(); }
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
