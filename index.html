@@ -288,6 +288,17 @@ body.gita .msg.bot .bubble{border-left-color:var(--saffron)}
   .hide-sm{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- autosuggest ---- */
+.composer{position:relative}
+.suggest{position:absolute;left:12px;right:12px;bottom:calc(100% - 6px);z-index:30;background:#fffdf6;border:1px solid rgba(242,179,61,.6);border-radius:14px;
+  box-shadow:0 -10px 30px rgba(29,27,47,.18);max-height:min(46vh,320px);overflow:auto;padding:6px;margin:0;list-style:none}
+.suggest[hidden]{display:none}
+.suggest li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:.95rem;color:var(--ink);line-height:1.3}
+.suggest li .ic{flex:none;width:22px;text-align:center;opacity:.8}
+.suggest li b{color:#b3560a;font-weight:700}
+.suggest li[aria-selected="true"],.suggest li:hover{background:linear-gradient(90deg,rgba(242,179,61,.28),rgba(240,138,28,.14))}
+.suggest .hint{font-size:.72rem;color:#8a7a5a;padding:4px 12px 2px;cursor:default;background:none!important}
 </style>
 </head>
 <body>
@@ -833,6 +844,432 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') document.querySel
 /* init */
 $('#hdrChakra').innerHTML = chakraSVG(46,'#f2b33d',true);
 applyMode(); applyLang();
+
+
+/* ---------------- autosuggest (typo-tolerant, EN + HI) ---------------- */
+let SUGGEST = [
+ {
+  "en": "Brahma Sarovar",
+  "hi": "ब्रह्म सरोवर",
+  "k": "braham brahm bramha sarover sarovar lake"
+ },
+ {
+  "en": "How to reach Brahma Sarovar?",
+  "hi": "ब्रह्म सरोवर कैसे पहुँचें?",
+  "k": "braham sarovar directions route"
+ },
+ {
+  "en": "Jyotisar – where Lord Krishna gave the Gita",
+  "hi": "ज्योतिसर – जहाँ श्रीकृष्ण ने गीता सुनाई",
+  "k": "jyotisar jyoti sar tirth banyan"
+ },
+ {
+  "en": "Jyotisar light and sound show timings",
+  "hi": "ज्योतिसर लाइट एंड साउंड शो समय",
+  "k": "jyotisar show timing"
+ },
+ {
+  "en": "Sthaneshwar Mahadev Temple",
+  "hi": "स्थानेश्वर महादेव मंदिर",
+  "k": "thanesar sthanesar sthaneswar thaneshwar"
+ },
+ {
+  "en": "Sannihit Sarovar",
+  "hi": "सन्निहित सरोवर",
+  "k": "sanihit sannihit amavasya"
+ },
+ {
+  "en": "Bhadrakali Temple (Shakti Peeth)",
+  "hi": "भद्रकाली मंदिर (शक्तिपीठ)",
+  "k": "bhadra kali shakti peeth"
+ },
+ {
+  "en": "Baan Ganga",
+  "hi": "बाण गंगा",
+  "k": "ban ganga bana ganga bhishma"
+ },
+ {
+  "en": "Bhishma Kund, Narkatari",
+  "hi": "भीष्म कुंड, नरकातारी",
+  "k": "bhishm kund narkatari"
+ },
+ {
+  "en": "Abhimanyu ka Khera (Amin)",
+  "hi": "अभिमन्यु का खेड़ा (अमीन)",
+  "k": "amin chakravyuh abhimanyu village"
+ },
+ {
+  "en": "Karn ka Tila",
+  "hi": "कर्ण का टीला",
+  "k": "karna tila karan"
+ },
+ {
+  "en": "Sheikh Chilli's Tomb",
+  "hi": "शेख चिल्ली का मकबरा",
+  "k": "sheikh chilli chehli tomb"
+ },
+ {
+  "en": "Sri Krishna Museum",
+  "hi": "श्री कृष्ण संग्रहालय",
+  "k": "krishna museum shri"
+ },
+ {
+  "en": "Kurukshetra Panorama and Science Centre",
+  "hi": "कुरुक्षेत्र पैनोरमा एवं विज्ञान केंद्र",
+  "k": "panorama science center"
+ },
+ {
+  "en": "Kalpana Chawla Planetarium",
+  "hi": "कल्पना चावला तारामंडल",
+  "k": "planetarium kalpana chawla"
+ },
+ {
+  "en": "Pehowa – Prithudak Tirth",
+  "hi": "पेहोवा – पृथूदक तीर्थ",
+  "k": "pehowa pihowa prithudak"
+ },
+ {
+  "en": "Dharohar Museum",
+  "hi": "धरोहर संग्रहालय",
+  "k": "dharohar haryana heritage"
+ },
+ {
+  "en": "Mahabharat Anubhav Kendra",
+  "hi": "महाभारत अनुभव केंद्र",
+  "k": "anubhav kendra experience"
+ },
+ {
+  "en": "Nabhi Kamal Tirth",
+  "hi": "नाभि कमल तीर्थ",
+  "k": "nabhi kamal"
+ },
+ {
+  "en": "Kamyak Tirth",
+  "hi": "कामयक तीर्थ",
+  "k": "kamyak"
+ },
+ {
+  "en": "Rantuk Yaksha",
+  "hi": "रंतुक यक्ष",
+  "k": "rantuk yaksh machkruk"
+ },
+ {
+  "en": "48 Kos Parikrama – list of tirthas",
+  "hi": "48 कोस परिक्रमा – तीर्थों की सूची",
+  "k": "kos parikrama tirtha"
+ },
+ {
+  "en": "International Gita Mahotsav",
+  "hi": "अंतर्राष्ट्रीय गीता महोत्सव",
+  "k": "gita geeta mahotsav jayanti festival"
+ },
+ {
+  "en": "Tourist places in Kurukshetra",
+  "hi": "कुरुक्षेत्र के पर्यटन स्थल",
+  "k": "tourism places to visit sightseeing attractions"
+ },
+ {
+  "en": "Dharamshala in Kurukshetra",
+  "hi": "कुरुक्षेत्र में धर्मशाला",
+  "k": "dharmshala dharamsala stay guest house rest house"
+ },
+ {
+  "en": "Hotels in Kurukshetra",
+  "hi": "कुरुक्षेत्र में होटल",
+  "k": "hotel stay accommodation lodge"
+ },
+ {
+  "en": "Where to eat in Kurukshetra?",
+  "hi": "कुरुक्षेत्र में कहाँ खाएं?",
+  "k": "restaurant food dhaba dining"
+ },
+ {
+  "en": "Who is the Deputy Commissioner (DC)?",
+  "hi": "उपायुक्त (DC) कौन हैं?",
+  "k": "dc collector district magistrate"
+ },
+ {
+  "en": "Who is the Additional Deputy Commissioner (ADC)?",
+  "hi": "अतिरिक्त उपायुक्त (ADC) कौन हैं?",
+  "k": "adc additional"
+ },
+ {
+  "en": "Who is the Superintendent of Police (SP)?",
+  "hi": "पुलिस अधीक्षक (SP) कौन हैं?",
+  "k": "sp police superintendent"
+ },
+ {
+  "en": "Who are the SDMs of Kurukshetra?",
+  "hi": "कुरुक्षेत्र के SDM कौन हैं?",
+  "k": "sdm sub divisional magistrate"
+ },
+ {
+  "en": "Who is the District Revenue Officer (DRO)?",
+  "hi": "जिला राजस्व अधिकारी (DRO) कौन हैं?",
+  "k": "dro revenue"
+ },
+ {
+  "en": "Who is the CEO of Zila Parishad?",
+  "hi": "जिला परिषद के CEO कौन हैं?",
+  "k": "ceo zila parishad"
+ },
+ {
+  "en": "Tehsildars of Kurukshetra district",
+  "hi": "कुरुक्षेत्र जिले के तहसीलदार",
+  "k": "tehsildar tahsildar"
+ },
+ {
+  "en": "Who is the MLA of Thanesar?",
+  "hi": "थानेसर के विधायक कौन हैं?",
+  "k": "mla vidhan sabha thanesar"
+ },
+ {
+  "en": "Who is the MLA of Shahabad?",
+  "hi": "शाहाबाद के विधायक कौन हैं?",
+  "k": "mla shahbad shahabad markanda"
+ },
+ {
+  "en": "Who is the MLA of Ladwa?",
+  "hi": "लाडवा के विधायक कौन हैं?",
+  "k": "mla ladwa"
+ },
+ {
+  "en": "Who is the MLA of Pehowa?",
+  "hi": "पेहोवा के विधायक कौन हैं?",
+  "k": "mla pehowa pihowa"
+ },
+ {
+  "en": "Who is the Member of Parliament (MP) of Kurukshetra?",
+  "hi": "कुरुक्षेत्र के सांसद कौन हैं?",
+  "k": "mp sansad lok sabha"
+ },
+ {
+  "en": "DC office contact number and email",
+  "hi": "DC कार्यालय का फोन नंबर और ईमेल",
+  "k": "dc office phone email contact address"
+ },
+ {
+  "en": "Population of Kurukshetra district",
+  "hi": "कुरुक्षेत्र जिले की जनसंख्या",
+  "k": "census population aabadi"
+ },
+ {
+  "en": "Sex ratio of Kurukshetra",
+  "hi": "कुरुक्षेत्र का लिंगानुपात",
+  "k": "sex ratio gender"
+ },
+ {
+  "en": "Literacy rate of Kurukshetra",
+  "hi": "कुरुक्षेत्र की साक्षरता दर",
+  "k": "literacy education rate"
+ },
+ {
+  "en": "Population density of Kurukshetra",
+  "hi": "कुरुक्षेत्र का जनसंख्या घनत्व",
+  "k": "density"
+ },
+ {
+  "en": "How many tehsils and blocks are there?",
+  "hi": "कितनी तहसीलें और ब्लॉक हैं?",
+  "k": "tehsil block sub division administrative setup"
+ },
+ {
+  "en": "How many villages are in Kurukshetra district?",
+  "hi": "कुरुक्षेत्र जिले में कितने गाँव हैं?",
+  "k": "villages gaon number"
+ },
+ {
+  "en": "List of blocks in Kurukshetra",
+  "hi": "कुरुक्षेत्र के विकास खंडों की सूची",
+  "k": "block panchayat samiti"
+ },
+ {
+  "en": "Sarpanch list of villages",
+  "hi": "गाँवों के सरपंचों की सूची",
+  "k": "sarpanch panchayat gram"
+ },
+ {
+  "en": "Area of Kurukshetra district",
+  "hi": "कुरुक्षेत्र जिले का क्षेत्रफल",
+  "k": "area size sq km"
+ },
+ {
+  "en": "History of Kurukshetra",
+  "hi": "कुरुक्षेत्र का इतिहास",
+  "k": "history ancient mahabharat"
+ },
+ {
+  "en": "Climate and rainfall of Kurukshetra",
+  "hi": "कुरुक्षेत्र की जलवायु और वर्षा",
+  "k": "climate weather rain temperature"
+ },
+ {
+  "en": "Police stations in Kurukshetra",
+  "hi": "कुरुक्षेत्र के पुलिस थाने",
+  "k": "police thana station fir"
+ },
+ {
+  "en": "Courts in Kurukshetra",
+  "hi": "कुरुक्षेत्र के न्यायालय",
+  "k": "court judiciary judge"
+ },
+ {
+  "en": "Hospitals in Kurukshetra",
+  "hi": "कुरुक्षेत्र के अस्पताल",
+  "k": "hospital civil lnjp doctor health"
+ },
+ {
+  "en": "Kurukshetra University",
+  "hi": "कुरुक्षेत्र विश्वविद्यालय",
+  "k": "kuk university"
+ },
+ {
+  "en": "NIT Kurukshetra",
+  "hi": "एनआईटी कुरुक्षेत्र",
+  "k": "nit nitkkr institute technology"
+ },
+ {
+  "en": "Colleges in Kurukshetra",
+  "hi": "कुरुक्षेत्र के कॉलेज",
+  "k": "college education"
+ },
+ {
+  "en": "Emergency and helpline numbers",
+  "hi": "आपातकालीन और हेल्पलाइन नंबर",
+  "k": "emergency helpline ambulance fire sos"
+ },
+ {
+  "en": "How to apply for a ration card?",
+  "hi": "राशन कार्ड के लिए आवेदन कैसे करें?",
+  "k": "ration card"
+ },
+ {
+  "en": "How to apply for a driving licence?",
+  "hi": "ड्राइविंग लाइसेंस के लिए आवेदन कैसे करें?",
+  "k": "driving license licence rto"
+ },
+ {
+  "en": "Pension schemes in Haryana",
+  "hi": "हरियाणा में पेंशन योजनाएं",
+  "k": "pension scheme old age samman"
+ },
+ {
+  "en": "Birth and death certificate",
+  "hi": "जन्म और मृत्यु प्रमाण पत्र",
+  "k": "certificate birth death"
+ },
+ {
+  "en": "Tenders and recruitment notices",
+  "hi": "निविदा और भर्ती सूचनाएं",
+  "k": "tender recruitment jobs vacancy"
+ },
+ {
+  "en": "Railway stations near Kurukshetra",
+  "hi": "कुरुक्षेत्र के पास रेलवे स्टेशन",
+  "k": "railway station train junction"
+ },
+ {
+  "en": "Distance from Kurukshetra to Delhi",
+  "hi": "कुरुक्षेत्र से दिल्ली की दूरी",
+  "k": "distance delhi chandigarh ambala"
+ }
+];
+fetch('suggestions.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{ if(Array.isArray(d)&&d.length) SUGGEST=d; }).catch(()=>{});
+const sugBox = document.createElement('ul');
+sugBox.className='suggest'; sugBox.id='sugList'; sugBox.setAttribute('role','listbox'); sugBox.hidden=true;
+$('.composer').insertBefore(sugBox, $('.composer').firstChild);
+input.setAttribute('role','combobox'); input.setAttribute('aria-controls','sugList'); input.setAttribute('aria-expanded','false'); input.setAttribute('aria-autocomplete','list');
+let sugItems=[], sugIdx=-1;
+function sPhon(w){
+  w=w.toLowerCase().replace(/[^a-z0-9]/g,''); if(!w) return '';
+  w=w.replace(/ph/g,'f').replace(/sh|ch|zh/g,'s').replace(/kh|gh|dh|bh|th|jh/g,m=>m[0]).replace(/w/g,'v').replace(/z/g,'j').replace(/q|c/g,'k').replace(/x/g,'ks').replace(/y/g,'i');
+  return (w[0]+w.slice(1).replace(/[aeiouh]/g,'')).replace(/(.)\1+/g,'$1');
+}
+function sDist(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  const d=[]; for(let i=0;i<=a.length;i++) d[i]=[i]; for(let j=1;j<=b.length;j++) d[0][j]=j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
+const sTok = s => (s.toLowerCase().match(/[a-z0-9ऀ-ॿ]+/g)||[]);
+// score one typed word against the words of a suggestion: 3 prefix, 2 substring, 1.5 sounds-alike, 1 one-typo; 0 = no match
+function wordScore(q, toks, last){
+  let best=0;
+  for(const t of toks){
+    let s=0;
+    if(t.startsWith(q)) s=3;
+    else if(q.length>=3 && t.includes(q)) s=2;
+    else if(/^[a-z]+$/.test(q) && q.length>=3){
+      const pq=sPhon(q), pt=sPhon(t);
+      if(pq.length>=2 && (pt===pq || pt.startsWith(pq) )) s=1.5;       // braham ~ brahma, dharmshala ~ dharamshala
+      else if(q.length>=5 && t[0]===q[0] && sDist(q,t.slice(0,q.length+1),1)<=1) s=1;  // one slip while typing
+      else if(q.length>=5 && t[0]===q[0] && sDist(q,t,2)<=2) s=1;
+    }
+    if(s>best) best=s;
+  }
+  return best;
+}
+function suggestFor(text){
+  const q=sTok(text); if(!q.length || text.trim().length<2) return [];
+  const out=[];
+  for(const it of SUGGEST){
+    const toks=sTok(it.en+' '+it.hi+' '+(it.k||''));
+    let total=0, ok=true;
+    for(const w of q){ const s=wordScore(w,toks); if(!s){ ok=false; break; } total+=s; }
+    if(ok){
+      const lab=sTok(state.lang==='hi'?it.hi:it.en);
+      if(q.length && lab[0] && lab[0].startsWith(q[0])) total+=1;   // starts-with bonus
+      out.push({it,total});
+    }
+  }
+  out.sort((a,b)=>b.total-a.total);
+  return out.slice(0,6).map(x=>x.it);
+}
+function hl(label, text){
+  const words=sTok(text).filter(w=>w.length>=2); let html=escapeHTML(label);
+  for(const w of words){ try{ html=html.replace(new RegExp('(^|[^\\wऀ-ॿ])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[\\wऀ-ॿ]*)','i'),'$1<b>$2</b>'); }catch(e){} }
+  return html;
+}
+function closeSug(){ sugBox.hidden=true; sugItems=[]; sugIdx=-1; input.setAttribute('aria-expanded','false'); input.removeAttribute('aria-activedescendant'); }
+function renderSug(){
+  if(state.mode!=='info' || state.busy){ closeSug(); return; }
+  sugItems=suggestFor(input.value);
+  if(!sugItems.length){ closeSug(); return; }
+  sugIdx=-1;
+  sugBox.innerHTML = sugItems.map((it,i)=>{
+    const label = state.lang==='hi'?it.hi:it.en;
+    const ic = /\?$/.test(it.en)?'❓':'📍';
+    return `<li role="option" id="sug${i}" data-i="${i}" aria-selected="false"><span class="ic">${ic}</span><span>${hl(label,input.value)}</span></li>`;
+  }).join('');
+  sugBox.hidden=false; input.setAttribute('aria-expanded','true');
+}
+function pickSug(i){
+  const it=sugItems[i]; if(!it) return;
+  const label = state.lang==='hi'?it.hi:it.en;
+  closeSug(); input.value=''; autoGrow(); sendBtn.disabled=true; ask(label, it.en);
+}
+function moveSug(d){
+  if(sugBox.hidden||!sugItems.length) return;
+  sugIdx=(sugIdx+d+sugItems.length)%sugItems.length;
+  sugBox.querySelectorAll('li').forEach((li,i)=>li.setAttribute('aria-selected',String(i===sugIdx)));
+  const cur=sugBox.querySelector('#sug'+sugIdx); if(cur){ cur.scrollIntoView({block:'nearest'}); input.setAttribute('aria-activedescendant','sug'+sugIdx); }
+}
+input.addEventListener('input', renderSug);
+input.addEventListener('focus', renderSug);
+input.addEventListener('keydown', e=>{
+  if(sugBox.hidden) return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); moveSug(1); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); moveSug(-1); }
+  else if(e.key==='Escape'){ closeSug(); }
+  else if(e.key==='Tab' && sugItems.length){ e.preventDefault(); const it=sugItems[sugIdx>=0?sugIdx:0]; input.value=state.lang==='hi'?it.hi:it.en; autoGrow(); sendBtn.disabled=false; closeSug(); }
+  else if(e.key==='Enter' && !e.shiftKey && sugIdx>=0){ e.preventDefault(); e.stopImmediatePropagation(); pickSug(sugIdx); }
+}, true);
+sugBox.addEventListener('mousedown', e=>{ const li=e.target.closest('li[data-i]'); if(li){ e.preventDefault(); pickSug(+li.dataset.i); } });
+document.addEventListener('click', e=>{ if(!e.target.closest('.composer')) closeSug(); });
+$('#form').addEventListener('submit', closeSug);
 
 </script>
 </body>
