@@ -236,7 +236,7 @@ dialog::backdrop{background:rgba(34,28,24,.55)}
 /* =========================================================
    Paste your n8n PRODUCTION webhook base URL here
    ========================================================= */
-const N8N_BASE = 'https://bhartiamit0703sept21.app.n8n.cloud/webhook';
+const N8N_BASE = 'https://n8n-workflow-test.duckdns.org/webhook';
 const CONFIG = {
   INFO_URL:        N8N_BASE + '/chat_InfoBotKkr',
   GITA_URL:        N8N_BASE + '/gita_chat',
@@ -804,10 +804,10 @@ const T = {
     gitaLead:'Ask a question from your life. The answer comes with a shloka from the Gita.',
     gitaStarters:['How do I deal with stress?','What does the Gita say about duty?','How to stay calm in failure?'],
     phInfo:'Ask about Kurukshetra', phGita:'Ask the Gita a question from your life',
-    thinkInfo:'Reading the district website', thinkGita:'Looking through the Gita',
-    sources:'Sources', official:'From the official website', unverified:'Some figures could not be checked against the source', cached:'Answered earlier',
+    thinkInfo:'Checking official sources', thinkGita:'Looking through the Gita',
+    sources:'Sources', official:'Official source', again:'Search again', unverified:'Some figures could not be checked against the source', cached:'Answered earlier',
     copy:'Copy', copied:'Copied', listen:'Listen', stop:'Stop', retry:'Try again', helpful:'Helpful', notHelpful:'Not helpful',
-    fbPh:'What was wrong? (optional)', fbSend:'Send', fbThanks:'Thanks, noted.',
+    fbPh:'What was wrong? (optional)', fbSend:'Send', fbThanks:'Thanks, noted.', fbAgain:'Thanks. I will look again without the earlier answer.',
     errNet:'Could not reach the server. Check your internet connection, then try again.',
     errTimeout:'No answer after 90 seconds. Try again, or shorten the question.',
     errServer:'The server returned an error. Try again in a minute.',
@@ -835,10 +835,10 @@ const T = {
     gitaLead:'अपने जीवन का कोई प्रश्न पूछें। उत्तर गीता के श्लोक के साथ मिलेगा।',
     gitaStarters:['तनाव से कैसे निपटें?','कर्तव्य के बारे में गीता क्या कहती है?','असफलता में शांत कैसे रहें?'],
     phInfo:'कुरुक्षेत्र के बारे में पूछें', phGita:'अपने जीवन से जुड़ा प्रश्न गीता से पूछें',
-    thinkInfo:'ज़िले की वेबसाइट देखी जा रही है', thinkGita:'गीता में देखा जा रहा है',
-    sources:'स्रोत', official:'आधिकारिक वेबसाइट से', unverified:'कुछ आँकड़े स्रोत से मिलाए नहीं जा सके', cached:'पहले दिया गया उत्तर',
+    thinkInfo:'आधिकारिक स्रोतों से जानकारी ली जा रही है', thinkGita:'गीता में देखा जा रहा है',
+    sources:'स्रोत', official:'आधिकारिक स्रोत', again:'फिर से खोजें', unverified:'कुछ आँकड़े स्रोत से मिलाए नहीं जा सके', cached:'पहले दिया गया उत्तर',
     copy:'कॉपी', copied:'कॉपी हुआ', listen:'सुनें', stop:'रोकें', retry:'फिर से पूछें', helpful:'उपयोगी', notHelpful:'उपयोगी नहीं',
-    fbPh:'क्या गलत था? (वैकल्पिक)', fbSend:'भेजें', fbThanks:'धन्यवाद, दर्ज हो गया।',
+    fbPh:'क्या गलत था? (वैकल्पिक)', fbSend:'भेजें', fbThanks:'धन्यवाद, दर्ज हो गया।', fbAgain:'धन्यवाद। पिछले उत्तर के बिना फिर से खोजता हूँ।',
     errNet:'सर्वर से संपर्क नहीं हुआ। इंटरनेट जाँचें और फिर से पूछें।',
     errTimeout:'90 सेकंड में उत्तर नहीं आया। फिर से पूछें या प्रश्न छोटा करें।',
     errServer:'सर्वर में त्रुटि आई। एक मिनट बाद फिर से पूछें।',
@@ -1022,8 +1022,7 @@ function addBot(mode, text, o={}){
   const {html, links} = renderAnswer(text);
   let tag='';
   if(!o.error && mode==='info'){
-    if(o.cached) tag=`<span class="tag">${esc(t('cached'))}</span>`;
-    else if(/website_scraped/.test(o.responseType)) tag=`<span class="tag ok">${esc(t('official'))}</span>`;
+    if(/website_scraped/.test(o.responseType)) tag=`<span class="tag ok">${esc(t('official'))}</span>`;
     else if(/unverified/.test(o.responseType)) tag=`<span class="tag warn">${esc(t('unverified'))}</span>`;
   }
   d.innerHTML = `${tag}<div class="body">${html}</div>` + (links.length?`<div class="sources" aria-label="${esc(t('sources'))}">${links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>`:'') + `<div class="acts"></div>`;
@@ -1037,21 +1036,23 @@ function addBot(mode, text, o={}){
       if(speechSynthesis.speaking){ speechSynthesis.cancel(); b.textContent=t('listen'); return; }
       const u=new SpeechSynthesisUtterance(d.querySelector('.body').innerText); u.lang=/[ऀ-ॿ]/.test(plain)?'hi-IN':'en-IN';
       u.onend=()=>b.textContent=t('listen'); speechSynthesis.speak(u); b.textContent=t('stop'); });
-    if(o.responseId) addFeedback(acts, mode, o.responseId);
+    if(o.responseId) addFeedback(acts, mode, o.responseId, o);
   }
   logs[mode].append(d); scrollDown();
 }
 function sendFeedback(p){ return fetch(CONFIG.FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...p, sessionId, deviceType, language:state.lang})}).catch(()=>{}); }
-function addFeedback(acts, mode, responseId){
+function addFeedback(acts, mode, responseId, o={}){
   const bot = mode==='gita'?'gita':'infobot';
   const up=document.createElement('button'), down=document.createElement('button');
   up.type=down.type='button'; up.textContent=t('helpful'); down.textContent=t('notHelpful');
   const done=()=>{ up.remove(); down.remove(); acts.querySelector('.fb-box')?.remove(); const s=document.createElement('span'); s.textContent=t('fbThanks'); acts.append(s); };
-  up.onclick=()=>{ sendFeedback({bot, response_id:responseId, rating:'up'}); done(); };
+  up.onclick=()=>{ sendFeedback({bot, response_id:responseId, cache_of:o.cacheOf||'', rating:'up'}); done(); };
   down.onclick=()=>{ if(acts.querySelector('.fb-box')) return; down.classList.add('on');
     const f=document.createElement('form'); f.className='fb-box';
     f.innerHTML=`<input maxlength="500" placeholder="${esc(t('fbPh'))}" aria-label="${esc(t('fbPh'))}"><button type="submit">${esc(t('fbSend'))}</button>`;
-    f.onsubmit=e=>{ e.preventDefault(); sendFeedback({bot, response_id:responseId, rating:'down', comment:f.querySelector('input').value}); done(); };
+    f.onsubmit=e=>{ e.preventDefault(); sendFeedback({bot, response_id:responseId, cache_of:o.cacheOf||'', rating:'down', comment:f.querySelector('input').value}); done();
+      if(mode==='info' && o.question){ const again=document.createElement('button'); again.type='button'; again.textContent=t('again');
+        again.onclick=()=>{ again.remove(); if(state.mode!==mode) switchMode(mode); ask(o.question, o.query, {fresh:true}); }; acts.append(again); } };
     acts.append(f); f.querySelector('input').focus(); scrollDown(); };
   acts.append(up, down);
 }
@@ -1062,9 +1063,9 @@ function parseReply(data){
   if(data && data.json) data=data.json;
   if(typeof data==='string') return {text:data};
   const text = data.reply||data.response||data.answer||data.output||data.text||'';
-  return { text:String(text).trim(), responseId:data.response_id||'', cached:data.cached===true||data.source==='cache', responseType:data.response_type||data.Response_Type||'' };
+  return { text:String(text).trim(), responseId:data.response_id||'', cacheOf:data.cache_of||'', cached:data.cached===true||data.source==='cache', responseType:data.response_type||data.Response_Type||'' };
 }
-async function ask(displayText, queryText){
+async function ask(displayText, queryText, opts={}){
   if(state.busy) return;
   const q=(queryText||displayText).trim(); if(!q) return;
   const mode=state.mode; state.busy=true; sendBtn.disabled=true; closeSug();
@@ -1072,14 +1073,15 @@ async function ask(displayText, queryText){
   const language = /[ऀ-ॿ]/.test(displayText) ? 'hi' : state.lang;
   const stop=addThinking(mode);
   const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(), CONFIG.TIMEOUT_MS);
-  const retry=()=>{ if(state.mode!==mode) switchMode(mode); ask(displayText, queryText); };
+  const retry=()=>{ if(state.mode!==mode) switchMode(mode); ask(displayText, queryText, opts); };
   try{
     const res = await fetch(mode==='gita'?CONFIG.GITA_URL:CONFIG.INFO_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({question:q, message:q, language, deviceType, sessionId}), signal:ctrl.signal});
+      body:JSON.stringify({question:q, message:q, language, deviceType, sessionId, fresh:!!opts.fresh}), signal:ctrl.signal});
     const raw=await res.text(); stop();
     if(!res.ok) throw Object.assign(new Error('server'),{kind:'server'});
     let data; try{ data=JSON.parse(raw); }catch(e){ data=raw; }
     const r=parseReply(data);
+    r.question=displayText; r.query=queryText;
     r.text ? addBot(mode, r.text, r) : addBot(mode, t('errEmpty'), {error:true, retry});
   }catch(err){
     stop(); console.error('[Kurukshetra Saathi]', err);
